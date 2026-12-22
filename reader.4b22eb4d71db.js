@@ -5,6 +5,7 @@ const db=SILL, dates=Object.keys(db.calendar), available=dates.filter(d=>keys(d)
 const byId=id=>document.getElementById(id), feed=byId('feed'), mast=byId('mast'), dateButton=byId('date'), savedButton=byId('saved');
 const panel=byId('panel'), head=byId('panel-head'), pane=byId('body'), foot=byId('panel-foot'), notice=byId('notice');
 const initialKey=document.documentElement.dataset.entry, root=new URL(initialKey?'../../':'./',location.href);
+const dayLink=byId('day-next');
 const portable=!!byId('sources'), published=!portable && /^https?:$/.test(location.protocol);
 const wide=matchMedia('(min-width:660px)'),margins=matchMedia('(min-width:1020px) and (min-width:62rem)');
 const intro=['For 472 years, historians at Korea’s royal court recorded the affairs of the kingdom, day by day.',
@@ -229,9 +230,20 @@ function append(count){
       const blank=el('div','blank');blank.append(el('h2','',pretty(d)),el('p','','No entries selected for this date.'));group.append(blank)
     }
     for(const k of entries)group.append(article(d,k));
-    groups.push(group);batch.append(group);added++
+    groups.push(group);batch.append(group);added++;
+    if(dayLink&&entries.length)break
   }
-  if(cursor<0&&!feed.querySelector('.bottom')){
+  if(dayLink){
+    // The viewer stops after one populated group, even on an empty date.
+    while(cursor>=0&&!keys(dates[cursor]).length)cursor--;
+    const next=dates[cursor];
+    dayLink.href=next?new URL('?date='+next,root).href:root.href;
+    dayLink.querySelector('span').textContent=next?'Continue on sillok.ajin.im':'Visit sillok.ajin.im';
+    if(next)dayLink.setAttribute('aria-label','Continue on sillok.ajin.im from '+full(next));
+    else dayLink.removeAttribute('aria-label');
+    cursor=-1
+  }
+  if(!dayLink&&cursor<0&&!feed.querySelector('.bottom')){
     const end=el('footer','bottom');
     end.append(button('','About Sillok',()=>show('about')),button('','Back to top',()=>scrollTo(0,0)));batch.append(end)
   }
@@ -260,7 +272,7 @@ function remember(){
 }
 function href(d,k){
   if(portable||!published)return location.href.split('#')[0]+'#'+d+(k?'/'+k:'');
-  const url=new URL(k?'entry/'+encodeURIComponent(k)+'/':'./',root);
+  const url=new URL(k?'entry/'+encodeURIComponent(k)+'/':dayLink?'day.html':'./',root);
   if(k||d!==today())url.searchParams.set('date',d);
   return url.href
 }

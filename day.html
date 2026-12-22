@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" data-entry="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#161514">
+<meta name="color-scheme" content="dark">
+<title>Sillok · 조선왕조실록</title>
+<meta name="description" content="People glimpsed in nearly five centuries of Korea’s royal annals.">
+<meta property="og:site_name" content="Sillok">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Sillok · 조선왕조실록">
+<meta property="og:description" content="People glimpsed in nearly five centuries of Korea’s royal annals.">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="./reader.6c229d58a808.css">
+<link rel="canonical" href="https://sillok.ajin.im/">
+<meta property="og:url" content="https://sillok.ajin.im/">
+<meta name="robots" content="noindex">
+<style>.day-end{width:calc(100% - var(--pad)*2);max-width:var(--measure);margin:3px auto 0;
+  border-top:1px solid var(--rule);padding:10px 0 16px;display:flex;align-items:center;
+  justify-content:space-between;flex-wrap:wrap;gap:2px 8px;color:var(--gold);font:500 .96rem/1.4 var(--sans)}
+#day-next{justify-content:flex-start;gap:7px;min-height:44px;flex:1}
+#day-next span{overflow-wrap:anywhere}
+#day-next svg{width:15px;height:15px;stroke-width:1.35}
+#day-share{padding:0;margin-right:-10px;color:var(--sub)}
+#day-share svg{width:20px;height:20px}
+#day-result{width:100%;text-align:right;color:var(--sub);font-size:.94rem;user-select:all}
+@media(hover:hover){#day-next:hover,#day-share:hover{color:var(--light)}}
+</style>
+</head>
+<body>
+<a class="skip" href="#feed">Skip to entries</a>
+<header id="mast">
+  <div class="bar">
+    <button class="brand" aria-label="About Sillok" aria-haspopup="dialog"><em>Sillok</em><span lang="ko">조선왕조실록</span></button>
+    <nav aria-label="Browse">
+      <button id="date" aria-haspopup="dialog" aria-expanded="false"><span></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button id="saved" aria-label="Saved entries" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 22h14V2H6a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3Zm-3-3a3 3 0 0 1 3-3h14M9 2v9l3-2 3 2V2"/></svg><span>Saved</span></button>
+    </nav>
+  </div>
+</header>
+<main id="feed" tabindex="-1" aria-label="Sillok entries">
+<noscript><h1>Sillok</h1><p>People glimpsed in nearly five centuries of Korea’s royal annals.</p><p>Enable JavaScript to browse all dates and sources.</p></noscript>
+</main>
+<footer class="day-end" aria-label="Continue reading">
+  <a id="day-next" target="_blank" rel="noopener noreferrer" href="./"><span>Continue on sillok.ajin.im</span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3.5 12.5l9-9m-8 0h8v8"/></svg></a>
+  <button type="button" aria-label="Share Sillok" class="symbol" id="day-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.6 4.9L5.35 12l13.25 7.1" stroke-width="1.45"/><g stroke="none" fill="currentColor"><circle cx="18.6" cy="4.9" r="2.95"/><circle cx="18.6" cy="19.1" r="2.95"/><circle cx="5.35" cy="12" r="2.95" fill="var(--gold)"/></g></svg></button>
+  <output id="day-result" hidden></output>
+</footer>
+
+<p class="sr" id="status" role="status"></p>
+<dialog aria-labelledby="panel-title" id="panel">
+  <header id="panel-head"></header>
+  <div id="body"></div>
+  <footer id="panel-foot" hidden></footer>
+  <div id="notice" role="status" hidden></div>
+</dialog>
+<script src="./edition.fc74cb8e77c2.js"></script><script src="./reader.4b22eb4d71db.js"></script>
+<script>/* Only day.html is embedded. The normal site never sends viewer events. */
+(() => {
+'use strict';
+const host='https://ajin.im';
+const send=(kind,extras={})=>{
+  if(parent!==window)parent.postMessage({channel:'sillok-day-v1',kind,...extras},host);
+};
+const action=name=>send('action',{name});
+const url=new URL('./',location.href).href, status=document.getElementById('day-result');
+const share=document.getElementById('day-share');
+let feedback;
+share.setAttribute('aria-label',navigator.share?'Share Sillok':'Copy Sillok link');
+share.onclick=async()=>{
+  clearTimeout(feedback);status.hidden=true;
+  if(navigator.share){
+    try{
+      const req=navigator.share({title:'Sillok',url});
+      action('piece_share_request');await req;return
+    }catch(error){if(error.name==='AbortError')return}
+  }
+  try{
+    await navigator.clipboard.writeText(url);
+    action('piece_copy_link');
+    status.textContent='Copied';feedback=setTimeout(()=>{status.hidden=true},2200)
+  }catch{status.textContent=url}
+  status.hidden=false
+};
+document.getElementById('day-next').addEventListener('click',()=>action('piece_continue_reading'));
+
+// Only relay horizontal drags. Keep vertical reading, selections, native
+// history gestures, zoom and all modal controls inside their own document.
+let start, blockUntil=0;
+const reserved=()=>document.querySelector('dialog[open]') || !getSelection()?.isCollapsed || window.visualViewport?.scale>1;
+function cancel(){
+  if(start?.moving)send('cancel');
+  start=null
+}
+document.addEventListener('touchstart',e=>{
+  cancel();
+  if(parent===window||e.defaultPrevented||e.touches.length!==1||reserved()||
+     e.target.closest('input,textarea,select,[contenteditable],dialog,[data-no-viewer-swipe]'))return;
+  const t=e.touches[0];
+  if(t.clientX<=21||t.clientX>=innerWidth-21)return;
+  start={x:t.screenX,y:t.screenY,time:e.timeStamp,moving:false}
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(!start)return;
+  if(e.defaultPrevented||e.touches.length!==1||reserved())return cancel();
+  const t=e.touches[0],dx=t.screenX-start.x,dy=t.screenY-start.y;
+  if(!start.moving){
+    if(Math.abs(dy)>8&&Math.abs(dy)*1.35>Math.abs(dx))return cancel();
+    if(Math.abs(dx)<8||Math.abs(dx)<1.45*Math.abs(dy))return;
+    start.moving=true;
+    send('start',{time:start.time});
+  }
+  if(e.cancelable)e.preventDefault();
+  send('move',{dx,dy,time:e.timeStamp})
+},{passive:false});
+document.addEventListener('touchcancel',cancel);
+document.addEventListener('touchend',e=>{
+  if(!start?.moving||e.touches.length||reserved())return cancel();
+  if(e.cancelable)e.preventDefault();
+  blockUntil=performance.now()+280;
+  send('end',{time:e.timeStamp});start=null
+},{passive:false});
+document.addEventListener('click',e=>{
+  if(e.detail&&performance.now()<blockUntil&&e.sourceCapabilities?.firesTouchEvents){
+    e.preventDefault();e.stopImmediatePropagation()
+  }
+},true);
+if(document.querySelector('#feed .entry'))send('ready');
+})();
+</script>
+</body>
+</html>
