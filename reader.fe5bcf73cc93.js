@@ -7,8 +7,9 @@ const panel=byId('panel'), head=byId('panel-head'), pane=byId('body'), foot=byId
 const initialKey=document.documentElement.dataset.entry, root=new URL(initialKey?'../../':'./',location.href);
 const portable=!!byId('sources'), published=!portable && /^https?:$/.test(location.protocol);
 const wide=matchMedia('(min-width:660px)'),margins=matchMedia('(min-width:1020px) and (min-width:62rem)');
-const intro=['Reading Korea’s royal annals is a little like watching footage from a camera trained on the court for nearly five centuries.',
-             'After a while, you might find yourself watching the people in the background.'];
+const intro=['For 472 years, historians at Korea’s royal court recorded the affairs of the kingdom, day by day.',
+             'Reading through those records, it’s easy to become interested in someone who was only mentioned in passing.',
+             'This collection grew out of that curiosity.'];
 const names='January February March April May June July August September October November December'.split(' ');
 const months=[...new Set(dates.map(d=>d.slice(0,7)))];
 const announcements=byId('status'), readings=new Map();
