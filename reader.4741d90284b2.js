@@ -9,8 +9,8 @@ const dayLink=byId('day-next');
 const portable=!!byId('sources'), published=!portable && /^https?:$/.test(location.protocol);
 const wide=matchMedia('(min-width:660px)'),margins=matchMedia('(min-width:1020px) and (min-width:62rem)');
 const intro=['For 472 years, historians at Korea’s royal court recorded the affairs of the kingdom, day by day.',
-             'Reading through those records, it’s easy to become interested in someone who was only mentioned in passing.',
-             'This collection grew out of that curiosity.'];
+             'Reading through those records, it’s easy to become interested in someone who was only mentioned in passing.'];
+const aboutLead=[intro[0],'These stories follow ordinary people who appear in those records, sometimes only in passing.'];
 const names='January February March April May June July August September October November December'.split(' ');
 const months=[...new Set(dates.map(d=>d.slice(0,7)))];
 const announcements=byId('status'), readings=new Map();
@@ -77,7 +77,7 @@ function announceMarks(){
   savedButton.setAttribute('aria-label','Saved entries, '+saved.length);
   for(const n of document.querySelectorAll('button.mark')){
     const k=n.dataset.key,yes=saved.some(x=>x.k===k);
-    n.setAttribute('aria-pressed',String(yes));n.setAttribute('aria-label',(yes?'Remove bookmark for ':'Save ')+title(k))
+    n.setAttribute('aria-pressed',String(yes));n.setAttribute('aria-label',(yes?'Remove bookmark for ':'Save ')+db.scenes[k].person)
   }
 }
 function bookmark(d,k){
@@ -166,11 +166,12 @@ function recordPanel(section,d,k,level,setLevel,solo,focus=false){
 function article(d,k,solo=false){
   const s=db.scenes[k],token=d+'/'+k;
   const row=el('article','entry'),meta=el('div','meta'),story=el('div','story'),aside=el('aside','source');
-  row.dataset.key=k;row.setAttribute('aria-label',title(k));
+  row.dataset.key=k;row.setAttribute('aria-label',s.person);
   const mark=symbol('mark','bookmark','Save',()=>bookmark(d,k));mark.dataset.key=k;
-  const shared=!solo&&route.shared===k&&d===route.day;
-  meta.append(el('h2','',(dateYear(d)-s.y)+' years ago'),el('span','year',(shared?'Korea, ':'')+s.y),mark);
-  for(const p of s.p)story.append(el('p','',p));
+  const pair=el('div','pair');
+  pair.append(el('h2','',s.person),el('span','year',(dateYear(d)-s.y)+' years ago'));
+  meta.append(pair,mark);
+  s.p.forEach((p,i)=>story.append(el('p','',i===0&&s.opening?s.opening:p)));
   if(k==='04.659'){
     const note=el('aside','hist');
     note.append(el('h3','','Court historian · translated excerpt'),el('blockquote','','“If he had failed to make it across, would that not have been much the same as killing him?”'));story.append(note)
@@ -434,7 +435,7 @@ function calendar(){
 function list(){
   panelTitle('Saved');
   if(!saved.length){
-    pane.append(el('p','lede','No saved entries yet.'),el('p','small','Tap the bookmark beside a year to keep an entry here.'));return
+    pane.append(el('p','lede','No saved entries yet.'),el('p','small','Tap the bookmark beside a story to keep an entry here.'));return
   }
   const ul=el('ul','people');
   for(const {d,k} of saved){
@@ -458,10 +459,10 @@ function detail(){
 }
 function about(){
   panelTitle('About Sillok');
-  for(const line of intro)pane.append(el('p','lede',line));
-  pane.append(el('p','','These stories are retold in English from the Annals of the Joseon Dynasty. Open the line beneath a story to see how it came to be recorded.'),
-    el('p','small','Stories follow their lunar dates. When needed, leap months join their regular months and day 30 joins day 29. The year beside a story is the year it was recorded. Today follows the date in Korea.'),
-    el('p','small','The stories are paraphrases. Quoted passages are translated. Ages are given as recorded. Spacing in the original text has been normalised and the markup removed.'));
+  for(const line of aboutLead)pane.append(el('p','lede',line));
+  pane.append(el('p','','Open the line beneath a story to see how it came to be recorded.'),
+    el('p','small','Stories follow their lunar dates. When needed, leap months join their regular months and day 30 joins day 29. Years are counted from the year of the record to the reading date. Open the record to see the exact year. Today follows the date in Korea.'),
+    el('p','small','The stories are English paraphrases of entries in the Annals of the Joseon Dynasty. Quoted passages are translated. Ages are given as recorded. Spacing in the original text has been normalised and the markup removed.'));
   const p=el('p','small','Original text from the National Institute of Korean History (국사편찬위원회), ');
   p.append(link('조선왕조실록 정보_실록원문',db.credit.source,true),' (2026), ',link(db.credit.licence,db.credit.licence_url,true),'.');
   const by=el('div','project','A project by ');by.append(link('Ajin Im','https://ajin.im/',true));

@@ -163,3 +163,14 @@ dialog::backdrop{background:#090806ad}
 }
 @media(prefers-reduced-motion:no-preference){#mast{transition:transform .16s ease-out}}
 @media print{#mast,.mark,dialog,.actions,.bottom{display:none!important}.entry{break-inside:avoid}body{background:white;color:black}}
+
+.meta .year{white-space:nowrap}
+.meta h2{overflow-wrap:anywhere}
+.meta .pair{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 18px;overflow:hidden;max-width:100%}
+.meta .year{position:relative}
+.meta .year::before{position:absolute;left:-11px}
+@media(min-width:1020px) and (min-width:62rem){
+  main .meta{max-width:calc(100% - var(--gutter));text-align:right}
+  main .meta .pair{display:contents}
+}
+
